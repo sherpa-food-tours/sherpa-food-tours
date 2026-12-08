@@ -20,8 +20,9 @@ export default function TruncateP({ text, maxLength }: { text: string; maxLength
                     style={{
                         background: 'none',
                         border: 'none',
-                        color: '#007bff',
+                        color: 'var(--main-color)',
                         cursor: 'pointer',
+                        padding: '8px 0',
                         textDecoration: 'underline',
                         fontSize: 'inherit'
                     }}

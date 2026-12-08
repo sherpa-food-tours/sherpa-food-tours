@@ -16,9 +16,12 @@ interface Item {
 export default function OurExperiencesSection({
     title,
     items,
+    children,
 }: {
     title: string;
     items: Item[];
+    // Se muestra al pie de la sección (ej. Book Now en la página de ciudad)
+    children?: React.ReactNode;
 }) {
     const [openIndex, setOpenIndex] = useState<number | null>(0);
 
@@ -94,6 +97,7 @@ export default function OurExperiencesSection({
                     </div>
                 </div>
             </div>
+            {children}
         </section>
     );
 }
