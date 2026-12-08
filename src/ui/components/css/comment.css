@@ -8,10 +8,18 @@
         max-width: 768px;
     }
 
+    /* autor alineado abajo en las 3 reviews */
     @media (min-width: 1024px) {
         border: 1px solid #B9B9B9;
         padding: 2rem;
         max-width: 300px;
+        height: auto;
+        display: flex;
+        flex-direction: column;
+
+        .author-section {
+            margin-top: auto;
+        }
     }
 
     @media (min-width: 1200px) {

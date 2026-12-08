@@ -99,7 +99,7 @@ export default function InfiniteScroll({ initialPosts }: InfiniteScrollProps) {
                                     <div className="preview-data">
                                         <h3 dangerouslySetInnerHTML={{ __html: post.title.rendered }}></h3>
                                         <div dangerouslySetInnerHTML={{ __html: post.excerpt.rendered }} className="description"></div>
-                                        <p className="preview-author"><span>Por: </span>{authorUrl ? <Link href={authorUrl} onClick={(e) => e.stopPropagation()} className="preview-author-link">{post.author_name.name}</Link> : post.author_name.name}</p>
+                                        <p className="preview-author"><span>By: </span>{authorUrl ? <Link href={authorUrl} onClick={(e) => e.stopPropagation()} className="preview-author-link">{post.author_name.name}</Link> : post.author_name.name}</p>
                                         {formatArticleDate(post.modified) && (
                                             <p className="preview-updated">
                                                 Updated <time dateTime={articleDateTime(post.modified)}>{formatArticleDate(post.modified)}</time>
@@ -141,7 +141,7 @@ export default function InfiniteScroll({ initialPosts }: InfiniteScrollProps) {
                                                 </div>
                                                 <div className="preview-data">
                                                     <h3 dangerouslySetInnerHTML={{ __html: p.title.rendered }}></h3>
-                                                    <p className="preview-author"><span>Por: </span>{pAuthorUrl ? <Link href={pAuthorUrl} onClick={(e) => e.stopPropagation()} className="preview-author-link">{p.author_name.name}</Link> : p.author_name.name}</p>
+                                                    <p className="preview-author"><span>By: </span>{pAuthorUrl ? <Link href={pAuthorUrl} onClick={(e) => e.stopPropagation()} className="preview-author-link">{p.author_name.name}</Link> : p.author_name.name}</p>
                                                     {formatArticleDate(p.modified) && (
                                                         <p className="preview-updated">
                                                             Updated <time dateTime={articleDateTime(p.modified)}>{formatArticleDate(p.modified)}</time>
@@ -174,7 +174,7 @@ export default function InfiniteScroll({ initialPosts }: InfiniteScrollProps) {
                                     </div>
                                     <div className="preview-data">
                                         <h3>{cleanTitle}</h3>
-                                        <p className="preview-author"><span>Por: </span>{authorUrl ? <Link href={authorUrl} onClick={(e) => e.stopPropagation()} className="preview-author-link">{post.author_name.name}</Link> : post.author_name.name}</p>
+                                        <p className="preview-author"><span>By: </span>{authorUrl ? <Link href={authorUrl} onClick={(e) => e.stopPropagation()} className="preview-author-link">{post.author_name.name}</Link> : post.author_name.name}</p>
                                         {formatArticleDate(post.modified) && (
                                             <p className="preview-updated">
                                                 Updated <time dateTime={articleDateTime(post.modified)}>{formatArticleDate(post.modified)}</time>

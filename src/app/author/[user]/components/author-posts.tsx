@@ -117,7 +117,7 @@ export default function AuthorPosts({ initialPosts, authorId }: AuthorPostsProps
                                     <div className="preview-data">
                                         <h3 dangerouslySetInnerHTML={{ __html: post.title.rendered }}></h3>
                                         <div dangerouslySetInnerHTML={{ __html: post.excerpt.rendered }} className="description"></div>
-                                        <p className="preview-author"><span>Por: </span>{post.author_name.name}</p>
+                                        <p className="preview-author"><span>By: </span>{post.author_name.name}</p>
                                     </div>
                                 </Link>
                             </div>
@@ -152,7 +152,7 @@ export default function AuthorPosts({ initialPosts, authorId }: AuthorPostsProps
                                                 </div>
                                                 <div className="preview-data">
                                                     <h3 dangerouslySetInnerHTML={{ __html: p.title.rendered }}></h3>
-                                                    <p className="preview-author"><span>Por: </span>{p.author_name.name}</p>
+                                                    <p className="preview-author"><span>By: </span>{p.author_name.name}</p>
                                                 </div>
                                             </Link>
                                         </div>
@@ -180,7 +180,7 @@ export default function AuthorPosts({ initialPosts, authorId }: AuthorPostsProps
                                     </div>
                                     <div className="preview-data">
                                         <h3>{cleanTitle}</h3>
-                                        <p className="preview-author"><span>Por: </span>{post.author_name.name}</p>
+                                        <p className="preview-author"><span>By: </span>{post.author_name.name}</p>
                                     </div>
                                 </Link>
                             </div>

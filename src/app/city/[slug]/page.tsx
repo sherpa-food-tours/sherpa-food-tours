@@ -34,6 +34,16 @@ import { notFound } from "next/navigation";
 import FareHarborSetter from "@/context/fareharbor-setter";
 
 
+// Book Now entre secciones, con el link de FareHarbor de la ciudad
+function CityBookNowCta({ link }: { link: string | null }) {
+    return (
+        <div className="city-book-now-cta">
+            <BookNowButton link={link ?? undefined} />
+        </div>
+    );
+}
+
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
     const { slug } = await params;
 
@@ -477,6 +487,11 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
                 <section>
                     <AsFeaturedIn asFeatureInImages={asFeatureInImages} />
                 </section>
+                {/* Tours arriba: antes quedaban a casi tres pantallas de scroll */}
+                <section className="fourth-section" id="tour-experiences">
+                    <JustRelax />
+                    <TravelGuideCardsSection tours={tours} />
+                </section>
                 <section className="third-section">
                     <div className="content" dangerouslySetInnerHTML={{ __html: content }}>
                     </div>
@@ -485,15 +500,14 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
                     <OurExperiencesSection
                         title={data_our_experiences_section.title}
                         items={data_our_experiences_section.items}
-                    />
+                    >
+                        <CityBookNowCta link={fareharborLink} />
+                    </OurExperiencesSection>
                 }
-                <section className="fourth-section" id="tour-experiences">
-                    <JustRelax />
-                    <TravelGuideCardsSection tours={tours} />
-                </section>
 
                 {(comments && comments.length > 0) &&
                     <section className="city-comments-section">
+                        <h2 className="city-comments-title font-dk-otago text-center text-[1.5rem] leading-none md:text-[2rem]">What our guests say</h2>
                         <div className="city-comments-container">
                             {comments.slice(0, 3).map((comment, i) => (
                                 <CommentElement key={i} comment={comment} />
@@ -501,6 +515,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
                         </div>
 
                         <ShowMoreBtn comments={comments} />
+                        <CityBookNowCta link={fareharborLink} />
                     </section>
                 }
 
@@ -509,6 +524,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
                         <div className="local-guide-container">
                             <MeetLocalGuides localGuides={localGuides} />
                         </div>
+                        <CityBookNowCta link={fareharborLink} />
                     </section>
                 }
 
@@ -550,7 +566,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
                                             <span className="preview-key">{post.key}</span>
                                             <h3 dangerouslySetInnerHTML={{ __html: post.title.rendered }}></h3>
                                             <div className="preview-author">
-                                                <span>Por:</span> {post.author_name.name}
+                                                <span>By:</span> {post.author_name.name}
                                             </div>
                                             {/* Trello #9: la misma fecha que las cards del travel guide. */}
                                             {formatArticleDate(post.modified) && (
@@ -578,7 +594,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
                     <NextAdventure />
                 </section>
 
-                <section className="w-full max-w-3xl mx-auto py-8 font-dk-otago">
+                <section className="w-full max-w-3xl mx-auto py-8 px-5 font-dk-otago">
                     <h2 className="text-[1.5rem] font-bold uppercase text-center py-6">Got any questions? <span className="text-primary">Contact Us!</span></h2>
                     {/* <FormContact /> */}
                     <div className="max-w-[700px] mx-auto" id="askForIt">

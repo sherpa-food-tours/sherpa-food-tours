@@ -38,7 +38,7 @@ export default function NotReadyToBook({ titles, posts }: { titles: NotReadyToBo
                                 <span className="preview-key">{post.key}</span>
                                 <h3 dangerouslySetInnerHTML={{ __html: post.title.rendered }}></h3>
                                 <div className="preview-author">
-                                    <span>Por:</span> {post.author_name.name}
+                                    <span>By:</span> {post.author_name.name}
                                 </div>
                             </div>
                         </Link>

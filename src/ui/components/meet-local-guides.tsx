@@ -52,7 +52,7 @@ export default function MeetLocalGuides({ localGuides }: { localGuides: LocalGui
                             </button>
                         </>
                     )}
-                    <div ref={scrollContainerRef} className="flex w-full gap-4 overflow-x-auto px-0 py-4 md:gap-8 md:pl-10 md:pr-24">
+                    <div ref={scrollContainerRef} className="flex w-full gap-4 overflow-x-auto px-0 py-4 md:gap-8 md:pl-10 md:pr-24 md:[scrollbar-width:none] md:[&::-webkit-scrollbar]:hidden">
                         {localGuides.map((element, i) => (
                             <article
                                 className="min-h-[466px] w-[330px] shrink-0 bg-[var(--background)] px-[1.3rem] py-8"
