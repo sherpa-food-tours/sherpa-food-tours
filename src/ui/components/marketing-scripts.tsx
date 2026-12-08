@@ -4,6 +4,7 @@ import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { generateEventId, sendServerEvent } from "@/lib/tiktok-client";
+import { pageview } from "@/lib/gtag";
 
 declare global {
   interface Window {
@@ -48,11 +49,7 @@ export default function MarketingScripts() {
     const url =
       pathname + (searchParams.toString() ? `?${searchParams}` : "");
 
-    if (window.gtag) {
-      window.gtag("config", process.env.NEXT_PUBLIC_GA_ID, {
-        page_path: url,
-      });
-    }
+    pageview(url);
 
     // Reddit Pixel – SPA navigation tracking
     if (typeof window.rdt === "function") {

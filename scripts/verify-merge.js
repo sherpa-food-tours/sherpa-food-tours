@@ -12,8 +12,8 @@
  * Sale con código 1 si falla algún chequeo, así sirve en CI.
  */
 
-// El chequeo de GA4 compara contra NEXT_PUBLIC_GA_ID, que vive en .env y que Node no carga
-// solo. Se lee acá para no depender de --env-file, que cambia de flag según la versión.
+// Se carga .env por si algún chequeo necesita variables de entorno. Se lee acá para no
+// depender de --env-file, que cambia de flag según la versión.
 try {
     for (const line of require("fs").readFileSync(require("path").join(__dirname, "..", ".env"), "utf8").split("\n")) {
         const m = /^\s*([A-Z0-9_]+)\s*=\s*(.*)$/.exec(line);
@@ -467,8 +467,11 @@ async function main() {
     //   HTMLAnchorElement.prototype.click = function () { window.__c.push(this.href) };
     //   document.querySelector("button.book-now-button").click();
     //
-    const expected = process.env.NEXT_PUBLIC_GA_ID;
-    check(Boolean(expected), "NEXT_PUBLIC_GA_ID está definido", expected || "");
+    // La propiedad oficial vive en src/lib/gtag.ts (ya no en NEXT_PUBLIC_GA_ID).
+    const gtagSrc = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "lib", "gtag.ts"), "utf8");
+    const expected = (/export const GA_ID = "(G-[A-Z0-9]+)"/.exec(gtagSrc) || [])[1];
+    check(Boolean(expected), "GA_ID está definido en src/lib/gtag.ts", expected || "");
+    check(pages.home.body.includes(`gtag/js?id=${expected}`), "el sitio carga gtag con la propiedad oficial", expected || "");
 
     const bundles = [...pages.tour.body.matchAll(/<script[^>]*src="([^"]+)"/g)].map((m) => m[1]).filter((s) => s.startsWith("/_next/"));
     const found = new Set();
