@@ -4,6 +4,10 @@
 > propiedad correcta es `G-KJV962ZQ3V` (la de FareHarbor). El id ahora vive en
 > `src/lib/gtag.ts` (`GA_ID`) y `NEXT_PUBLIC_GA_ID` ya no se lee. `G-F4ECJKFD9Z` sigue
 > recibiendo page_views en paralelo desde `GA_LEGACY_IDS` durante la transición.
+>
+> El Book Now ya no arma el `ga4t` a mano: lo saca de la URL y deja que lo complete el script
+> de FareHarbor, que pone el clientId y el sessionId reales del visitante. Lo de abajo queda
+> como historial.
 
 ## Contexto del problema
 

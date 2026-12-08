@@ -2,35 +2,27 @@
 
 import { withAffiliateRef } from "@/lib/affiliate";
 import { generateEventId, sendServerEvent } from "@/lib/tiktok-client";
-import { GA_ID } from "@/lib/gtag";
 
-// El parámetro ga4t le dice a FareHarbor a qué propiedad GA4 atribuir la reserva. Sale de
-// GA_ID en lib/gtag.ts, la misma constante con la que layout.tsx carga gtag: el sitio y las
-// reservas no pueden volver a separarse.
-const GA4_TRACKING = `ga4t=${GA_ID},1083513053.1749557566__1758810037;AW-16551382136,undefined__undefined;&`;
-
+// Sin ga4t a propósito: el script de FareHarbor (autolightframe) lo agrega solo al abrir el
+// lightframe, con el clientId y el sessionId reales del visitante para cada propiedad GA4
+// que carga la página. Un ga4t fijo en la URL le gana a ese y pega todas las reservas al
+// mismo visitante, así que GA4 no puede unir la reserva con la visita de origen.
 const FAREHARBOR_BOOK_URL =
-  `https://fareharbor.com/embeds/book/sherpafoodtours_argentina/?flow=1413860&${GA4_TRACKING}language=en-us&full-items=yes&back=https://www.sherpafoodtours.com/&g4=yes`;
+  "https://fareharbor.com/embeds/book/sherpafoodtours_argentina/?flow=1413860&language=en-us&full-items=yes&back=https://www.sherpafoodtours.com/&g4=yes";
 
 /**
- * Fuerza el ga4t de cualquier URL de FareHarbor a la propiedad con la que mide el sitio.
+ * Saca el ga4t de cualquier URL de FareHarbor para que lo complete el script de FareHarbor.
  *
- * Arreglar el literal de este archivo no alcanzaba: la URL está copiada en al menos un
- * lugar más — NEXT_PUBLIC_DEFAULT_FAREHARBOR_LINK, que el navbar pasa como `link` y que
- * por lo tanto le gana a FAREHARBOR_BOOK_URL — y además cada tour y cada ciudad pueden
- * traer la suya desde ACF. Cualquiera de esas copias puede quedar con una propiedad vieja
- * y mandar las reservas a otro lado sin que se note, porque el botón arma la URL recién
- * en el click y nunca aparece en el DOM.
- *
- * Se reemplaza solo el measurement id; el clientId y el sessionId que vienen detrás, y el
- * resto de la URL, quedan byte a byte como estaban.
+ * La URL está copiada en más de un lugar: NEXT_PUBLIC_DEFAULT_FAREHARBOR_LINK, que el navbar
+ * pasa como `link`, y los links de cada tour y ciudad en ACF. Si alguna trae un ga4t viejo
+ * o con un clientId fijo, se descarta acá.
  */
-function withSiteGa4Property(url: string): string {
-  return url.replace(/([?&]ga4t=)G-[A-Z0-9]+/i, `$1${GA_ID}`);
+function withoutFixedGa4t(url: string): string {
+  return url.replace(/([?&])ga4t=[^&]*&?/i, "$1").replace(/[?&]$/, "");
 }
 
 export default function BookNowButton({ link, data_tour }: { link?: string; data_tour?: string }) {
-  const href = withSiteGa4Property(link || FAREHARBOR_BOOK_URL);
+  const href = withoutFixedGa4t(link || FAREHARBOR_BOOK_URL);
 
   return (
     <button
