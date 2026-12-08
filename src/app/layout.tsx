@@ -11,6 +11,7 @@ import { Cookies } from "./Cookies";
 import MarketingScripts from "@/ui/components/marketing-scripts";
 import { Suspense } from "react";
 import Script from "next/script";
+import { GA_ID, GA_ALL_IDS } from "@/lib/gtag";
 import MarqueeBanner from "@/ui/components/marquee-banner";
 import WhatsAppButtonWrapper from "@/ui/components/whatsapp-button-wrapper";
 // import { GoogleAnalytics } from '@next/third-parties/google'
@@ -234,7 +235,7 @@ export default async function RootLayout({
           id="ga-loader"
           strategy="afterInteractive"
           data-cookieconsent="ignore"
-          src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`}
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
         />
 
         <Script
@@ -246,8 +247,8 @@ export default async function RootLayout({
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}', {
-      anonymize_ip: true
+    ${JSON.stringify(GA_ALL_IDS)}.forEach(function (id) {
+      gtag('config', id, { anonymize_ip: true });
     });
   `}
         </Script>

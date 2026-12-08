@@ -2,18 +2,12 @@
 
 import { withAffiliateRef } from "@/lib/affiliate";
 import { generateEventId, sendServerEvent } from "@/lib/tiktok-client";
+import { GA_ID } from "@/lib/gtag";
 
-// El parámetro ga4t le dice a FareHarbor a qué propiedad GA4 atribuir la reserva. Estaba
-// hardcodeado con G-KJV962ZQ3V, una propiedad distinta de la que mide el sitio, así que las
-// sesiones iban a una y las reservas a otra. Ahora sale de NEXT_PUBLIC_GA_ID, la misma
-// variable que carga gtag en layout.tsx: no pueden volver a separarse.
-//
-// Sin la variable definida se omite ga4t por completo, en vez de mandar "undefined" y que
-// FareHarbor no pueda parsearlo.
-const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
-const GA4_TRACKING = GA_ID
-  ? `ga4t=${GA_ID},1083513053.1749557566__1758810037;AW-16551382136,undefined__undefined;&`
-  : "";
+// El parámetro ga4t le dice a FareHarbor a qué propiedad GA4 atribuir la reserva. Sale de
+// GA_ID en lib/gtag.ts, la misma constante con la que layout.tsx carga gtag: el sitio y las
+// reservas no pueden volver a separarse.
+const GA4_TRACKING = `ga4t=${GA_ID},1083513053.1749557566__1758810037;AW-16551382136,undefined__undefined;&`;
 
 const FAREHARBOR_BOOK_URL =
   `https://fareharbor.com/embeds/book/sherpafoodtours_argentina/?flow=1413860&${GA4_TRACKING}language=en-us&full-items=yes&back=https://www.sherpafoodtours.com/&g4=yes`;
@@ -32,7 +26,6 @@ const FAREHARBOR_BOOK_URL =
  * resto de la URL, quedan byte a byte como estaban.
  */
 function withSiteGa4Property(url: string): string {
-  if (!GA_ID) return url;
   return url.replace(/([?&]ga4t=)G-[A-Z0-9]+/i, `$1${GA_ID}`);
 }
 

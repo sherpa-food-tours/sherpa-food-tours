@@ -1,5 +1,10 @@
 # Fix: Unificación de propiedad GA4
 
+> **Estado (dic 2026): se resolvió con el Escenario B.** RevOps, vía Propellic, confirmó que la
+> propiedad correcta es `G-KJV962ZQ3V` (la de FareHarbor). El id ahora vive en
+> `src/lib/gtag.ts` (`GA_ID`) y `NEXT_PUBLIC_GA_ID` ya no se lee. `G-F4ECJKFD9Z` sigue
+> recibiendo page_views en paralelo desde `GA_LEGACY_IDS` durante la transición.
+
 ## Contexto del problema
 
 El sitio usa **dos propiedades GA4 distintas**:
