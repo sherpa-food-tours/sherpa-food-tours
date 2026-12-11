@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { withAffiliateRef } from "@/lib/affiliate";
 
 const FAREHARBOR_ORIGIN = "https://fareharbor.com";
+// Alto con el que arranca el iframe, antes de que el calendario avise cuánto mide.
+const MIN_HEIGHT = 600;
 
 /**
  * Abre el lightframe de FareHarbor para una URL relativa que manda el calendario.
@@ -29,6 +31,7 @@ export default function Calendar({link}: {link?: string}) {
   // montar para no romper la hidratación. Sólo recarga el iframe si hay un afiliado.
   const [srcLink, setSrcLink] = useState(link);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [height, setHeight] = useState(MIN_HEIGHT);
 
   useEffect(() => {
     setSrcLink(withAffiliateRef(link));
@@ -39,6 +42,10 @@ export default function Calendar({link}: {link?: string}) {
   // atiende esos mensajes de los iframes que crea él mismo con su script de embed, y este
   // iframe lo armamos nosotros, así que el mensaje se perdía y el widget no respondía al
   // click. Lo atendemos acá.
+  //
+  // Lo mismo pasa con {type: "fareharbor.height", height}: el calendario avisa cuánto mide
+  // (con los horarios de un día pasa los 800px) y, sin nadie que lo escuche, el iframe
+  // quedaba fijo en 600px y los horarios de abajo se cortaban sin poder scrollear.
   useEffect(() => {
     function onMessage(event: MessageEvent) {
       if (event.origin !== FAREHARBOR_ORIGIN) return;
@@ -52,9 +59,12 @@ export default function Calendar({link}: {link?: string}) {
         }
       }
       if (!data || typeof data !== "object") return;
-      const { type, url } = data as { type?: unknown; url?: unknown };
+      const { type, url, height } = data as { type?: unknown; url?: unknown; height?: unknown };
       if (type === "fareharbor.open" && typeof url === "string") {
         openFareharborLightframe(url);
+      } else if (type === "fareharbor.height" && typeof height === "number" && Number.isFinite(height)) {
+        // Nunca por debajo del alto inicial, para que la página no salte al cargar.
+        setHeight(Math.max(MIN_HEIGHT, Math.ceil(height)));
       }
     }
     window.addEventListener("message", onMessage);
@@ -62,14 +72,14 @@ export default function Calendar({link}: {link?: string}) {
   }, []);
 
   return (
-    <div className="fareharbor-calendar-wrap" style={{ minHeight: "600px" }}>
+    <div className="fareharbor-calendar-wrap" style={{ minHeight: `${MIN_HEIGHT}px` }}>
       <iframe
         ref={iframeRef}
         key={srcLink}
         src={srcLink}
         frameBorder="0"
         width="100%"
-        height="600"
+        height={height}
         title="FareHarbor Calendar"
         style={{ border: "0" }}
         allow="payment"
