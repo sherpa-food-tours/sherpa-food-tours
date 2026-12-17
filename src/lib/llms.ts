@@ -76,7 +76,9 @@ export async function getLlmsData(): Promise<LlmsData> {
   const cities = citiesRaw
     .filter((c) => c.slug)
     .map((c) => {
-      const name = text(c.title?.rendered) || c.slug;
+      // En WP el título ya trae "Food Tours" ("Buenos Aires Food Tours"): se saca para no
+      // duplicarlo.
+      const name = text(c.title?.rendered).replace(/\s+food\s+tours?$/i, "") || c.slug;
       return { title: `${name} Food Tours`, url: `${BASE_URL}/city/${c.slug}/` };
     })
     .sort((a, b) => a.title.localeCompare(b.title));
