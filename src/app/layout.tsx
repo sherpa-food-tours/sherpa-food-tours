@@ -115,10 +115,11 @@ export default async function RootLayout({
     );
   }
 
-  const tours: { slug: string; fareharborLink: string | null }[] = (toursRaw ?? []).map(
-    (tour: { slug: string; acf?: { fareharbor?: { link?: string } } }) => ({
+  const tours: { slug: string; fareharborLink: string | null; isPrivate: boolean }[] = (toursRaw ?? []).map(
+    (tour: { slug: string; acf?: { fareharbor?: { link?: string }; is_private?: boolean } }) => ({
       slug: tour.slug,
       fareharborLink: tour.acf?.fareharbor?.link ?? null,
+      isPrivate: !!tour.acf?.is_private,
     })
   );
 

@@ -26,7 +26,7 @@ import { extractDescription } from "@/app/helpers/extractDescription";
 import ShowMoreBtn from "./show-more";
 import { FormContact } from "@/ui/components/form-contact";
 import { slugify } from "@/app/helpers/slugify";
-import { buildBreadcrumbSchema } from "@/lib/schema";
+import { buildBreadcrumbSchema, CITY_LOCAL_DATA, cityLocality, getOrganizationData } from "@/lib/schema";
 import NotReadyToBook from "@/app/components/not-ready-to-book";
 import { FormattedWpPost } from "@/types/post";
 import TallyForm from "@/ui/components/tally-form";
@@ -400,6 +400,8 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
     };
 
     // LocalBusiness schema for local SEO (per-city tour operator)
+    const localData = CITY_LOCAL_DATA[slug];
+    const organizationData = await getOrganizationData();
     const localBusinessSchema = {
         "@context": "https://schema.org",
         "@type": "TourOperator",
@@ -413,8 +415,11 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
         },
         "address": {
             "@type": "PostalAddress",
-            "addressLocality": cityData.city_name
+            "addressLocality": cityLocality(cityData.city_name),
+            ...(localData?.country ? { "addressCountry": localData.country } : {})
         },
+        ...(localData?.telephone ? { "telephone": localData.telephone } : {}),
+        "sameAs": [...organizationData.sameAs, ...(localData?.sameAs ?? [])],
         ...(tours.length > 0 ? {
             "makesOffer": tours.map((tour: { title: string; slug: string; acf?: { price?: number } }) => ({
                 "@type": "Offer",

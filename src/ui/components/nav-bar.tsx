@@ -1,10 +1,11 @@
 import Link from "next/link";
 import BookNowButton from "./book-now";
+import AskForIt from "./ask-for-it";
 import MobileMenu from "./mobile-menu";
 // import "./css/nav-bar.css";
 import CitiesDropdown from "./cities-dropdown";
 
-export default function NavBar({ currentPath, cities, fareharborLink }: { currentPath: string; cities: { id: number; city: string; slug: string; flag: { img: string; alt: string }; tourCount?: number }[]; fareharborLink?: string | null }) {
+export default function NavBar({ currentPath, cities, fareharborLink, isPrivateTour = false }: { currentPath: string; cities: { id: number; city: string; slug: string; flag: { img: string; alt: string }; tourCount?: number }[]; fareharborLink?: string | null; isPrivateTour?: boolean }) {
     const items = [
         { label: 'Cities', href: '/', path: '/city/*', activeColor: 'white' },
         { label: 'Travel Guide', href: '/travel-guide/', path: '/travel-guide/*', activeColor: 'var(--title-color)' },
@@ -104,7 +105,9 @@ export default function NavBar({ currentPath, cities, fareharborLink }: { curren
 
                     ))}
                     <li role="none">
-                        <BookNowButton link={fareharborLink ?? process.env.NEXT_PUBLIC_DEFAULT_FAREHARBOR_LINK} />
+                        {isPrivateTour
+                            ? <AskForIt />
+                            : <BookNowButton link={fareharborLink ?? process.env.NEXT_PUBLIC_DEFAULT_FAREHARBOR_LINK} />}
                     </li>
                 </ul>
             </nav>

@@ -405,7 +405,8 @@ export default async function TourPage({ params }: { params: Promise<{ slug: str
 
     return (
         <>
-            <FareHarborSetter link={acf.fareharbor?.link} />
+            {/* Un privado no se reserva por FareHarbor: el menú muestra "Ask For It" (ver NavBarWrapper). */}
+            <FareHarborSetter link={acf.is_private ? null : acf.fareharbor?.link} />
             {/* JSON-LD Structured Data for SEO */}
             <script
                 type="application/ld+json"
@@ -483,7 +484,7 @@ export default async function TourPage({ params }: { params: Promise<{ slug: str
                                 <h2>USD{ACF_PRICE}</h2>
                             </div>
                         }
-                        {check_availability && <CheckAvailabilityButton link={acf.fareharbor?.link} data_tour={acf.fareharbor?.id} calendarLink={acf.calendar_widget ?? null} />}
+                        {check_availability && <CheckAvailabilityButton link={acf.fareharbor?.link} data_tour={acf.fareharbor?.id} calendarLink={acf.calendar_widget ?? null} isPrivate={!!acf.is_private} />}
                     </div>
                 </section>
                 <div className="section-container-desktop">

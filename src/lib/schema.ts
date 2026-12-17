@@ -24,9 +24,10 @@ export interface OrganizationData {
  * Perfiles sociales de la marca. La clave es el campo ACF de la embed section "footer";
  * el valor es el fallback que se usa mientras ese campo esté vacío o no exista en WP.
  */
+// Sin Facebook: la marca dejó de usarlo (Trello "Unificar redes") y el campo de WP está
+// vacío, así que el fallback era lo único que lo seguía publicando en el sameAs.
 const SOCIAL_PROFILES: Record<string, string> = {
-    facebook: "https://www.facebook.com/sherpafoodtours",
-    instagram: "https://www.instagram.com/sherpafoodtours",
+    instagram: "https://www.instagram.com/sherpafoodtour/",
     tiktok: "https://www.tiktok.com/@sherpafoodtours",
     tripadvisor: TRIPADVISOR_URL,
     linkedin: "https://www.linkedin.com/company/sherpafoodtours",
@@ -59,6 +60,34 @@ export async function getOrganizationData(): Promise<OrganizationData> {
             ([field, fallback]) => acf[field]?.trim() || fallback
         ),
     };
+}
+
+/**
+ * Datos locales de cada ciudad para el TourOperator de /city/<slug>/ (Trello "Datos
+ * estructurados: ciudad y país reales"). Antes el address solo tenía addressLocality, con
+ * el título de WP, y sin país. La clave es el slug de la ciudad en WP.
+ *
+ * - country: ISO 3166-1 alpha-2, como pide schema.org para addressCountry.
+ * - telephone: el número de la operación local (en BA es también el WhatsApp).
+ * - sameAs: perfiles propios de esa ciudad, por ejemplo su ficha de Google Business.
+ */
+type CityLocalData = { country: string; telephone?: string; sameAs?: string[] };
+
+export const CITY_LOCAL_DATA: Record<string, CityLocalData> = {
+    "buenos-aires": { country: "AR" },
+    "rio-de-janeiro": { country: "BR" },
+    "cartagena": { country: "CO" },
+    "lima": { country: "PE" },
+    "mexico-city": { country: "MX" },
+    "barcelona": { country: "ES" },
+    "paris": { country: "FR" },
+    "amsterdam": { country: "NL" },
+    "london": { country: "GB" },
+};
+
+/** "Buenos Aires Food Tours" -> "Buenos Aires". El título de WP a veces trae el sufijo. */
+export function cityLocality(name: string): string {
+    return name.replace(/\s+food\s+tours?$/i, "").trim();
 }
 
 /**
