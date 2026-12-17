@@ -107,6 +107,23 @@ const GONE_HTML = `
 </html>
 `;
 
+// Trello "Bloquear la indexación de la copia de Vercel" / GBP "Google y copia de vercel":
+// Google indexó sherpa-food-tours-psi.vercel.app, que sirve el mismo sitio que www. Toda
+// respuesta servida desde un host que no sea el dominio propio (el alias .vercel.app de
+// producción, los previews y las URLs de cada deploy) sale con noindex. Se usa el header y
+// no un Disallow en robots.txt porque con Disallow Google no vuelve a leer la página y no
+// ve el noindex, así que las URLs ya indexadas no se caen. No se redirige para que los
+// previews y los deploys sigan abriéndose para revisar.
+const CANONICAL_HOSTS = new Set(["www.sherpafoodtours.com", "sherpafoodtours.com"]);
+
+function isCanonicalHost(host: string | null): boolean {
+  if (!host) return true;
+  const hostname = host.split(":")[0].toLowerCase();
+  // Desarrollo local: no hace falta marcarlo.
+  if (hostname === "localhost" || hostname === "127.0.0.1") return true;
+  return CANONICAL_HOSTS.has(hostname);
+}
+
 export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const normalized = normalizePath(pathname);
@@ -118,7 +135,11 @@ export function proxy(request: NextRequest) {
     });
   }
 
-  return NextResponse.next();
+  const response = NextResponse.next();
+  if (!isCanonicalHost(request.headers.get("host"))) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+  return response;
 }
 
 export const config = {
