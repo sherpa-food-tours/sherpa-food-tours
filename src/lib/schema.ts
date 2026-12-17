@@ -74,7 +74,13 @@ export async function getOrganizationData(): Promise<OrganizationData> {
 type CityLocalData = { country: string; telephone?: string; sameAs?: string[] };
 
 export const CITY_LOCAL_DATA: Record<string, CityLocalData> = {
-    "buenos-aires": { country: "AR" },
+    // Teléfono y ficha de Google Business de "Sherpa Food Tours Buenos Aires" (los mismos que
+    // muestra Google Maps). La ficha va por cid, que no cambia si se renombra.
+    "buenos-aires": {
+        country: "AR",
+        telephone: "+5491139863613",
+        sameAs: ["https://www.google.com/maps?cid=15553846130140405891"],
+    },
     "rio-de-janeiro": { country: "BR" },
     "cartagena": { country: "CO" },
     "lima": { country: "PE" },
