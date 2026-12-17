@@ -1,6 +1,7 @@
 "use client";
 
 import BookNowButton from "@/ui/components/book-now";
+import AskForIt from "@/ui/components/ask-for-it";
 import { useRef, useState } from "react";
 import Calendar from "./calendar";
 
@@ -8,8 +9,12 @@ import Calendar from "./calendar";
 // calendarLink es el mismo widget de FareHarbor que muestra el calendario de desktop. Antes
 // no se pasaba: en mobile (el único lugar donde se ve este componente) "Check availability"
 // abría un panel vacío en todos los tours. Los tours privados no tienen calendario en WP;
-// ahí sólo queda "Book Now".
-export default function CheckAvailabilityButton({ link, data_tour, calendarLink }: { link?: string; data_tour?: string; calendarLink?: string | null }) {
+// ahí sólo queda el botón.
+//
+// En los privados el botón es "Ask For It", igual que en desktop: varios privados (París,
+// Ámsterdam, México, Londres) tienen en ACF el id de FareHarbor del privado de Buenos Aires
+// (627977), y "Book Now" abría la reserva de Buenos Aires.
+export default function CheckAvailabilityButton({ link, data_tour, calendarLink, isPrivate = false }: { link?: string; data_tour?: string; calendarLink?: string | null; isPrivate?: boolean }) {
 
 
     const svg = useRef<SVGSVGElement | null>(null);
@@ -37,10 +42,14 @@ export default function CheckAvailabilityButton({ link, data_tour, calendarLink 
                         </svg>
                     </button>
                 )}
-                <BookNowButton
-                    link={link}
-                    data_tour={data_tour}
-                />
+                {isPrivate ? (
+                    <AskForIt />
+                ) : (
+                    <BookNowButton
+                        link={link}
+                        data_tour={data_tour}
+                    />
+                )}
             </div>
             {calendarLink && (
                 <div className={`calendar-availability ${open ? "active" : "inactive"}`} >
