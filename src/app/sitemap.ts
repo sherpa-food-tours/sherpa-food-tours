@@ -73,6 +73,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     )
   ).filter((entry) => entry !== null);
 
+  // Hubs de ciudad del travel guide (/travel-guide/<ciudad>-food-tours/): uno por cada
+  // ciudad que es la primera de algún artículo, con la fecha del artículo más reciente.
+  const hubLastModified = new Map<string, Date>();
+  for (const guide of travelGuides) {
+    const citySlug = slugify(guide.relaciones?.ciudades?.[0]?.title || "");
+    if (!citySlug) continue;
+    const modified = new Date(guide.modified);
+    const current = hubLastModified.get(citySlug);
+    if (!current || modified > current) hubLastModified.set(citySlug, modified);
+  }
+  const travelGuideHubUrls = [...hubLastModified].map(([citySlug, lastModified]) => ({
+    url: `${baseUrl}/travel-guide/${citySlug}/`,
+    lastModified,
+  }));
+
   // Get all authors for dynamic routes
   const authors = await safeFetch(() => wp.getAllUsers(), { ok: false as const, data: null }, 'getAllUsers');
   // Filter out authors with no description (likely empty/thin pages) and verify they
@@ -126,6 +141,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     ...cityUrls,
     ...tourUrls,
+    ...travelGuideHubUrls,
     ...travelGuideUrls,
     ...authorUrls,
   ];
