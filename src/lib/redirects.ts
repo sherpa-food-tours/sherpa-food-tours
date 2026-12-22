@@ -810,6 +810,19 @@ export const REDIRECTS: SiteRedirect[] = [
     destination: '/tour/paris-private-food-tour/',
     permanent: true,
   },
+  // /contacto/ era una copia en inglés de /contact/ con hreflang "es": Ahrefs y Propellic lo
+  // marcaron como hreflang mal declarado (Trello "CONTACTO- HREFLANG + language accuracy").
+  // Sin versión en español del formulario, va todo a /contact/.
+  {
+    source: '/contacto',
+    destination: '/contact/',
+    permanent: true,
+  },
+  {
+    source: '/contacto/',
+    destination: '/contact/',
+    permanent: true,
+  },
 ];
 
 const SITE_HOSTS = new Set(["www.sherpafoodtours.com", "sherpafoodtours.com"]);

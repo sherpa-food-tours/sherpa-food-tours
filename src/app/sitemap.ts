@@ -120,10 +120,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${baseUrl}/contact/`,
       lastModified: new Date('2026-05-01'),
     },
-    {
-      url: `${baseUrl}/contacto/`,
-      lastModified: new Date('2026-05-01'),
-    },
     ...cityUrls,
     ...tourUrls,
     ...travelGuideUrls,
