@@ -1,29 +1,38 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, type MouseEvent } from "react";
 import { PostWithImage } from "../page";
 import { slugify } from "@/app/helpers/slugify";
 import Link from "next/link";
 import { optimizedUrl } from "@/lib/wp-media";
 import { articleDateTime, formatArticleDate } from "@/app/helpers/article-date";
+import { PER_PAGE, travelGuidePagePath } from "../pagination";
 
 interface InfiniteScrollProps {
     initialPosts: PostWithImage[];
+    /** Pagina que renderizo el servidor (1 en /travel-guide/, n en /travel-guide/page/n/). */
+    startPage?: number;
+    totalPages?: number;
 }
 
-export default function InfiniteScroll({ initialPosts }: InfiniteScrollProps) {
+export default function InfiniteScroll({ initialPosts, startPage = 1, totalPages = 1 }: InfiniteScrollProps) {
     const [posts, setPosts] = useState<PostWithImage[]>(initialPosts);
     const [loading, setLoading] = useState(false);
-    const [hasMore, setHasMore] = useState(true);
-    const [page, setPage] = useState(1);
+    const [hasMore, setHasMore] = useState(startPage < totalPages);
+    const [page, setPage] = useState(startPage);
 
-    const loadMorePosts = useCallback(async () => {
+    // "Show More" es un link real a la pagina siguiente: sin JavaScript (y para los
+    // buscadores) navega a /travel-guide/page/<n>/; con JavaScript se intercepta el click
+    // y se agregan los articulos abajo, como antes.
+    const loadMorePosts = useCallback(async (e?: MouseEvent) => {
+        if (e && (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1)) return; // abrir en otra pestaña
+        e?.preventDefault();
         if (loading || !hasMore) return;
 
         setLoading(true);
         try {
             const nextPage = page + 1;
-            const res = await fetch(`/api/travel-guide/posts?page=${nextPage}&limit=10`);
+            const res = await fetch(`/api/travel-guide/posts?page=${nextPage}&limit=${PER_PAGE}`);
             if (!res.ok) {
                 // Un 5xx es "el origen fallo", no "se acabaron los articulos". Cortando
                 // hasMore ahi, un hipo de WordPress dejaba el listado trunco hasta que la
@@ -47,13 +56,14 @@ export default function InfiniteScroll({ initialPosts }: InfiniteScrollProps) {
 
             setPosts(prev => [...prev, ...newPosts]);
             setPage(nextPage);
+            if (nextPage >= totalPages) setHasMore(false);
         } catch (error) {
             console.error("Error loading more posts:", error);
             setHasMore(false);
         } finally {
             setLoading(false);
         }
-    }, [loading, hasMore, page]);
+    }, [loading, hasMore, page, totalPages]);
 
     return (
         <>
@@ -196,10 +206,11 @@ export default function InfiniteScroll({ initialPosts }: InfiniteScrollProps) {
                     justifyContent: 'center',
                     padding: '2rem'
                 }}>
-                    <button
+                    <a
+                        href={travelGuidePagePath(page + 1)}
                         className="show-more"
                         onClick={loadMorePosts}
-                        disabled={loading}
+                        aria-disabled={loading}
                         aria-label="Load more travel guide articles"
                         style={{
                             background: 'none',
@@ -215,11 +226,33 @@ export default function InfiniteScroll({ initialPosts }: InfiniteScrollProps) {
                         }}
                     >
                         {loading ? 'Loading...' : 'Show More'}
-                    </button>
+                    </a>
                 </div>
             )}
 
-            {!hasMore && posts.length > 10 && (
+            {/* Links a todas las paginas, renderizados en el servidor: dejan cada articulo a
+                pocos clics de /travel-guide/ aunque no se use el "Show More". */}
+            {totalPages > 1 && (
+                <nav aria-label="Travel guide pages" className="travel-guide-pagination" style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    flexWrap: 'wrap',
+                    gap: '0.75rem',
+                    padding: '0 2rem 2rem',
+                    fontFamily: 'var(--font-excelsior)',
+                    fontSize: '1rem',
+                }}>
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+                        n === startPage ? (
+                            <span key={n} aria-current="page" style={{ color: 'var(--title-color)', fontWeight: 700 }}>{n}</span>
+                        ) : (
+                            <Link key={n} href={travelGuidePagePath(n)} style={{ color: 'var(--main-color)', textDecoration: 'underline' }}>{n}</Link>
+                        )
+                    ))}
+                </nav>
+            )}
+
+            {!hasMore && posts.length > PER_PAGE && (
                 <div style={{
                     display: 'flex',
                     justifyContent: 'center',
