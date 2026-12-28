@@ -584,7 +584,8 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
                                 )
                             })}
                         </div>
-                        <Link href="/travel-guide/" className="preview-read-all">Read The Travel Guide</Link>
+                        {/* Al hub de la ciudad (Trello "Architecture Issues"): todos sus artículos, no solo estos 3. */}
+                        <Link href={`/travel-guide/${slugify(cityData.city_name)}/`} className="preview-read-all">Read The {cityLocality(cityData.city_name)} Travel Guide</Link>
                     </section>
                     // </section>
                 }

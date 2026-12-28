@@ -16,7 +16,7 @@ import ContentWithGalleries from "@/app/travel-guide/[city]/[slug]/components/co
 import TableOfContents from "@/app/travel-guide/[city]/[slug]/components/table-of-contents";
 import { extractHeadings } from "@/app/helpers/extractHeadings";
 import Link from "next/link";
-import { buildBreadcrumbSchema } from "@/lib/schema";
+import { buildBreadcrumbSchema, cityLocality } from "@/lib/schema";
 import Breadcrumbs from "@/ui/components/breadcrumbs";
 import { siteTitle, metaDescription } from "@/app/helpers/seo";
 import { articleDateTime, formatArticleDate } from "@/app/helpers/article-date";
@@ -273,10 +273,11 @@ export default async function BlogPost({ params }: { params: Promise<{ city: str
     };
 
     // Breadcrumb Schema
-    // Sin nivel de ciudad: /travel-guide/{city}/ no existe como ruta y devolvía 404.
+    // El nivel de ciudad apunta al hub /travel-guide/{city}/ (travel-guide/[city]/page.tsx).
     const breadcrumbItems = [
         { name: "Home", url: baseUrl + "/" },
         { name: "Travel Guide", url: `${baseUrl}/travel-guide/` },
+        ...(correctCity ? [{ name: cityLocality(cityDisplayName), url: `${baseUrl}/travel-guide/${correctCity}/` }] : []),
         { name: title, url: articleUrl }
     ];
 

@@ -230,7 +230,7 @@ export default function InfiniteScroll({ initialPosts, startPage = 1, totalPages
                 </div>
             )}
 
-            {!hasMore && posts.length > PER_PAGE && (
+            {!hasMore && page > startPage && (
                 <div style={{
                     display: 'flex',
                     justifyContent: 'center',
