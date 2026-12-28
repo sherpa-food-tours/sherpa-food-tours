@@ -91,11 +91,15 @@ export default async function TravelGuideCityHub({ params }: Params) {
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }} />
 
+            {/* El header es fijo: sin este espacio arriba, las migas de pan quedaban tapadas. */}
+            <main style={{ paddingTop: "4.5rem" }}>
             <Breadcrumbs items={breadcrumbItems} />
             <article>
-                <section className="travel-guide-second-section" style={{ textAlign: "center", padding: "2rem 1rem 0" }}>
-                    <h1>{place} Travel Guide</h1>
-                    <p style={{ maxWidth: "700px", margin: "1rem auto 0" }}>
+                <section className="travel-guide-second-section" style={{ textAlign: "center", padding: "1.5rem 1rem 0" }}>
+                    <h1 style={{ fontFamily: "var(--font-excelsior)", fontSize: "clamp(2rem, 4vw, 2.75rem)", lineHeight: 1.15, color: "var(--title-color)" }}>
+                        {place} Travel Guide
+                    </h1>
+                    <p style={{ maxWidth: "700px", margin: "1rem auto 0", fontFamily: "var(--font-excelsior)" }}>
                         Our guides to eating and drinking in {place}, written by the people who run our tours there.{" "}
                         <Link href={`/city/${city.slug}/`}>See our {place} food tours</Link>.
                     </p>
@@ -105,6 +109,7 @@ export default async function TravelGuideCityHub({ params }: Params) {
                     <InfiniteScroll initialPosts={posts} />
                 </section>
             </article>
+            </main>
         </>
     );
 }
