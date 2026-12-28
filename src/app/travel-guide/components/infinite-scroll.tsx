@@ -230,28 +230,6 @@ export default function InfiniteScroll({ initialPosts, startPage = 1, totalPages
                 </div>
             )}
 
-            {/* Links a todas las paginas, renderizados en el servidor: dejan cada articulo a
-                pocos clics de /travel-guide/ aunque no se use el "Show More". */}
-            {totalPages > 1 && (
-                <nav aria-label="Travel guide pages" className="travel-guide-pagination" style={{
-                    display: 'flex',
-                    justifyContent: 'center',
-                    flexWrap: 'wrap',
-                    gap: '0.75rem',
-                    padding: '0 2rem 2rem',
-                    fontFamily: 'var(--font-excelsior)',
-                    fontSize: '1rem',
-                }}>
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-                        n === startPage ? (
-                            <span key={n} aria-current="page" style={{ color: 'var(--title-color)', fontWeight: 700 }}>{n}</span>
-                        ) : (
-                            <Link key={n} href={travelGuidePagePath(n)} style={{ color: 'var(--main-color)', textDecoration: 'underline' }}>{n}</Link>
-                        )
-                    ))}
-                </nav>
-            )}
-
             {!hasMore && posts.length > PER_PAGE && (
                 <div style={{
                     display: 'flex',
