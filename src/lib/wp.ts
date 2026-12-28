@@ -463,11 +463,11 @@ export const wp = {
 
         // Tour genuinely doesn't exist
         if (!data) {
-            return { title: "", acf: null };
+            return { id: undefined as number | undefined, title: "", acf: null };
         }
 
-        const { title: { rendered: title }, acf } = data;
-        return { title, acf };
+        const { id, title: { rendered: title }, acf } = data;
+        return { id, title, acf };
     },
 
     getAllCities: async () => {

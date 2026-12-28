@@ -17,7 +17,8 @@ import AskForIt from "@/ui/components/ask-for-it";
 import { FormContact } from "@/ui/components/form-contact";
 import TallyForm from "@/ui/components/tally-form";
 import FareHarborSetter from "@/context/fareharbor-setter";
-import { buildBreadcrumbSchema, getBaseUrl, ORGANIZATION_ID, parseReviewCount } from "@/lib/schema";
+import { buildBreadcrumbSchema, cityLocality, getBaseUrl, ORGANIZATION_ID, parseReviewCount } from "@/lib/schema";
+import he from "he";
 import Breadcrumbs from "@/ui/components/breadcrumbs";
 
 interface TourCondition {
@@ -106,6 +107,24 @@ interface ValidStep {
 //         robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-video-preview': -1, 'max-image-preview': 'large', 'max-snippet': -1 } },
 //     }
 // }
+
+type WpCityWithTours = { slug: string; title: { rendered: string }; acf?: { tour?: Array<number | { ID?: number; id?: number }> | false } };
+
+/** Ciudad que lista este tour en su ACF "tour", o null si ninguna lo hace. */
+async function findTourCity(tourId: number | undefined): Promise<{ name: string; slug: string } | null> {
+    if (!tourId) return null;
+    try {
+        const cities: WpCityWithTours[] = await wp.getAllCities();
+        const city = cities.find((c) =>
+            Array.isArray(c.acf?.tour) &&
+            c.acf.tour.some((t) => (typeof t === "number" ? t : t?.ID ?? t?.id) === tourId)
+        );
+        if (!city?.slug || !city.title?.rendered) return null;
+        return { name: cityLocality(he.decode(city.title.rendered)), slug: city.slug };
+    } catch {
+        return null;
+    }
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
     const { slug } = await params;
@@ -396,8 +415,14 @@ export default async function TourPage({ params }: { params: Promise<{ slug: str
         } : {})
     };
 
+    // Trello "Breadcrumbs visual presentation" / "Breadcrumbs presence and links": Propellic
+    // marcó que las migas de los tours solo linkeaban a Home. Se suma la ciudad del tour,
+    // que sale de la ciudad de WP que lo lista en su ACF "tour". getAllCities ya lo pide el
+    // layout con la misma caché, así que no suma pedidos a WordPress.
+    const tourCity = await findTourCity(tour.id);
     const breadcrumbItems = [
         { name: "Home", url: baseUrl + "/" },
+        ...(tourCity ? [{ name: tourCity.name, url: `${baseUrl}/city/${tourCity.slug}/` }] : []),
         { name: title, url: tourUrl }
     ];
 
