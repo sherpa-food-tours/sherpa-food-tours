@@ -22,6 +22,8 @@ interface Props {
         }
     }[],
     formattedPosts: PostWithImage[],
+    currentPage?: number,
+    totalPages?: number,
 }
 
 async function fetchPosts(params: Record<string, string>): Promise<PostWithImage[]> {
@@ -37,7 +39,7 @@ async function fetchPosts(params: Record<string, string>): Promise<PostWithImage
     return json.data ?? [];
 }
 
-export default function PageInteractivity({ cities, formattedPosts }: Props) {
+export default function PageInteractivity({ cities, formattedPosts, currentPage = 1, totalPages = 1 }: Props) {
     const [citySelected, setCitySelected] = useState<string | null>(null);
     const [citySelectedId, setCitySelectedId] = useState<number | null>(null);
     const [searchQuery, setSearchQuery] = useState<string>("");
@@ -387,7 +389,7 @@ export default function PageInteractivity({ cities, formattedPosts }: Props) {
                         }}>Loading articles...</p>
                     </div>
                 ) : (
-                    <InfiniteScroll initialPosts={formattedPosts} />
+                    <InfiniteScroll initialPosts={formattedPosts} startPage={currentPage} totalPages={totalPages} />
                 )}
             </section>
         </>

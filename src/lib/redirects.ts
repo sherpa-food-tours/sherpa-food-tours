@@ -13,6 +13,17 @@ export type SiteRedirect = {
 };
 
 export const REDIRECTS: SiteRedirect[] = [
+  // La pagina 1 del travel guide es /travel-guide/ (paginacion en travel-guide/page/[n]).
+  {
+    source: '/travel-guide/page/1',
+    destination: '/travel-guide/',
+    permanent: true,
+  },
+  {
+    source: '/travel-guide/page/1/',
+    destination: '/travel-guide/',
+    permanent: true,
+  },
   {
     source: '/author/sof%C3%ADagonzalez',
     destination: '/author/sofia-gonzalez/',
