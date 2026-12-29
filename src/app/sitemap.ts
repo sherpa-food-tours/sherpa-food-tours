@@ -135,6 +135,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${baseUrl}/contact/`,
       lastModified: new Date('2026-05-01'),
     },
+    // Trello "XML Sitemap - Pages": la página es indexable (robots index, canonical propio)
+    // y faltaba en el sitemap.
+    {
+      url: `${baseUrl}/terms-and-conditions/`,
+      lastModified: new Date('2026-05-01'),
+    },
     ...cityUrls,
     ...tourUrls,
     ...travelGuideHubUrls,
