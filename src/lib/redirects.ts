@@ -13,6 +13,29 @@ export type SiteRedirect = {
 };
 
 export const REDIRECTS: SiteRedirect[] = [
+  // Carpetas viejas de ciudad del travel guide: van a la página de la ciudad (PR 8). Antes
+  // daban 410 (deleted-urls.json). Fijas acá para no depender de que WordPress responda y
+  // para que wp-links apunte directo al destino.
+  {
+    source: '/travel-guide/amsterdam',
+    destination: '/travel-guide/amsterdam-food-tours/',
+    permanent: true,
+  },
+  {
+    source: '/travel-guide/amsterdam/',
+    destination: '/travel-guide/amsterdam-food-tours/',
+    permanent: true,
+  },
+  {
+    source: '/travel-guide/mexico-city',
+    destination: '/travel-guide/mexico-city-food-tours/',
+    permanent: true,
+  },
+  {
+    source: '/travel-guide/mexico-city/',
+    destination: '/travel-guide/mexico-city-food-tours/',
+    permanent: true,
+  },
   // La pagina 1 del travel guide es /travel-guide/ (paginacion en travel-guide/page/[n]).
   {
     source: '/travel-guide/page/1',
