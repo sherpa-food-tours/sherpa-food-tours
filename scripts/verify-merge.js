@@ -37,12 +37,10 @@ const ROUTES = {
     article: "/travel-guide/cartagena-food-tours/food-in-cartagena-what-to-eat/",
     aboutUs: "/about-us/",
     contact: "/contact/",
-    contacto: "/contacto/",
     terms: "/terms-and-conditions/",
 };
 
-// Las que deben mostrar migas de pan. /contacto/ queda afuera a propósito: es la variante
-// española y no se incluyó en el ticket de breadcrumbs.
+// Las que deben mostrar migas de pan.
 const BREADCRUMB_ROUTES = ["home", "city", "tour", "travelGuide", "article", "aboutUs", "contact", "terms"]
     .filter((k) => k !== "home")   // la home es la raíz del trail, no lleva breadcrumb propio
     .filter((k) => k !== "city");  // ver BREADCRUMB_SCHEMA_ONLY_ROUTES
