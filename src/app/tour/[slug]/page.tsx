@@ -20,6 +20,9 @@ import FareHarborSetter from "@/context/fareharbor-setter";
 import { buildBreadcrumbSchema, cityLocality, getBaseUrl, ORGANIZATION_ID, parseReviewCount } from "@/lib/schema";
 import he from "he";
 import Breadcrumbs from "@/ui/components/breadcrumbs";
+import CityGuidesSection from "@/ui/components/city-guides-section";
+import { cityHubPath } from "@/app/travel-guide/city-hub";
+import type { PostWithImageData } from "@/app/utils/formatPostWithEmbed";
 
 interface TourCondition {
     icon: number;
@@ -108,10 +111,10 @@ interface ValidStep {
 //     }
 // }
 
-type WpCityWithTours = { slug: string; title: { rendered: string }; acf?: { tour?: Array<number | { ID?: number; id?: number }> | false } };
+type WpCityWithTours = { id: number; slug: string; title: { rendered: string }; acf?: { tour?: Array<number | { ID?: number; id?: number }> | false } };
 
 /** Ciudad que lista este tour en su ACF "tour", o null si ninguna lo hace. */
-async function findTourCity(tourId: number | undefined): Promise<{ name: string; slug: string } | null> {
+async function findTourCity(tourId: number | undefined): Promise<{ name: string; slug: string; city: WpCityWithTours } | null> {
     if (!tourId) return null;
     try {
         const cities: WpCityWithTours[] = await wp.getAllCities();
@@ -120,7 +123,7 @@ async function findTourCity(tourId: number | undefined): Promise<{ name: string;
             c.acf.tour.some((t) => (typeof t === "number" ? t : t?.ID ?? t?.id) === tourId)
         );
         if (!city?.slug || !city.title?.rendered) return null;
-        return { name: cityLocality(he.decode(city.title.rendered)), slug: city.slug };
+        return { name: cityLocality(he.decode(city.title.rendered)), slug: city.slug, city };
     } catch {
         return null;
     }
@@ -420,6 +423,9 @@ export default async function TourPage({ params }: { params: Promise<{ slug: str
     // que sale de la ciudad de WP que lo lista en su ACF "tour". getAllCities ya lo pide el
     // layout con la misma caché, así que no suma pedidos a WordPress.
     const tourCity = await findTourCity(tour.id);
+
+    // Trello "bloque 'Guides for this city'": los 3 artículos más nuevos de la ciudad del tour.
+    const cityGuides: PostWithImageData[] = tourCity ? await wp.getCityGuides(tourCity.city) : [];
     const breadcrumbItems = [
         { name: "Home", url: baseUrl + "/" },
         ...(tourCity ? [{ name: tourCity.name, url: `${baseUrl}/city/${tourCity.slug}/` }] : []),
@@ -569,6 +575,14 @@ export default async function TourPage({ params }: { params: Promise<{ slug: str
                 }
 
                 <ItineraryComponent itinerary={itinerary} desktopImgs={desktopImgs} />
+
+                {tourCity && (
+                    <CityGuidesSection
+                        place={tourCity.name}
+                        hubPath={cityHubPath(tourCity.city.title.rendered)}
+                        posts={cityGuides}
+                    />
+                )}
 
                 <section className="contact-section px-8 md:text-center mx-auto">
                     <h2>Got any questions? <span>Contact Us!</span></h2>

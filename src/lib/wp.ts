@@ -2,6 +2,7 @@ import { fetchWithRetry } from "./fetch-with-retry";
 import { rewriteHtmlImages, type WpImage } from "./wp-media";
 import { rewriteInternalLinks } from "./wp-links";
 import { slugify } from "../app/helpers/slugify";
+import { formatPostFromEmbed, filterValidPosts, type PostWithImageData } from "../app/utils/formatPostWithEmbed";
 
 const domain = process.env.NEXT_PUBLIC_WP_URL;
 
@@ -165,6 +166,34 @@ async function limpiarContenido(content: string): Promise<string> {
 }
 
 export const wp = {
+    // Trello "bloque 'Guides for this city'": los artículos más nuevos cuya ciudad principal
+    // es esta, para el bloque al final de cada tour. Va por wpFetch (tope de pedidos, reintentos
+    // y tag "wp" para /api/revalidate) porque los tours se pregeneran en el build. Pide solo
+    // los campos de la card (sin el contenido del artículo), así la respuesta entra en la
+    // Data Cache y se reusa entre los tours de la misma ciudad. Si WordPress está caído tira
+    // WpUnavailableError, igual que el resto de la página.
+    getCityGuides: async (city: { id: number; title: { rendered: string } }, limit = 3): Promise<PostWithImageData[]> => {
+        const cache = { next: { revalidate: 3600 } };
+        const cityRes = await wpFetch(`${apiUrl}/cities/${city.id}?_fields=id,posts`, cache);
+        if (!cityRes.ok) return [];
+        const cityData = await cityRes.json();
+        const ids: number[] = (cityData.posts || []).map((p: { id: number }) => p.id);
+        if (ids.length === 0) return [];
+
+        const fields = "id,slug,title,date,modified,acf,relaciones,_links,_embedded";
+        const postsRes = await wpFetch(
+            `${apiUrl}/posts?include=${ids.join(",")}&per_page=100&_embed=wp:featuredmedia,author&_fields=${fields}`,
+            cache
+        );
+        if (!postsRes.ok) return [];
+        const raw = await postsRes.json();
+
+        const segment = slugify(city.title.rendered);
+        return filterValidPosts(raw.map(formatPostFromEmbed))
+            .filter((post) => slugify(post.relaciones.ciudades[0]?.title || "") === segment)
+            .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
+            .slice(0, limit);
+    },
     getPageInfo: async (slug: string) => {
         const url = `${apiUrl}/pages?slug=${slug}`;
         const response = await wpFetch(url, {

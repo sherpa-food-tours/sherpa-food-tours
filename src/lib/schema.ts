@@ -63,7 +63,7 @@ export async function getOrganizationData(): Promise<OrganizationData> {
 }
 
 /**
- * Datos locales de cada ciudad para el TourOperator de /city/<slug>/ (Trello "Datos
+ * Datos locales de cada ciudad para el TravelAgency de /city/<slug>/ (Trello "Datos
  * estructurados: ciudad y país reales"). Antes el address solo tenía addressLocality, con
  * el título de WP, y sin país. La clave es el slug de la ciudad en WP.
  *
@@ -71,24 +71,41 @@ export async function getOrganizationData(): Promise<OrganizationData> {
  * - telephone: el número de la operación local (en BA es también el WhatsApp).
  * - sameAs: perfiles propios de esa ciudad, por ejemplo su ficha de Google Business.
  */
-type CityLocalData = { country: string; telephone?: string; sameAs?: string[] };
+type CityLocalData = {
+    country: string;
+    /** Página de Wikipedia de la ciudad, para el sameAs de areaServed y TouristDestination. */
+    wikipedia: string;
+    region?: string;
+    telephone?: string;
+    sameAs?: string[];
+    /** Ficha de Google Maps de la operación local. */
+    hasMap?: string;
+    /** Horario de atención de la ficha local (todos los días). */
+    hours?: { opens: string; closes: string };
+};
 
 export const CITY_LOCAL_DATA: Record<string, CityLocalData> = {
     // Teléfono y ficha de Google Business de "Sherpa Food Tours Buenos Aires" (los mismos que
     // muestra Google Maps). La ficha va por cid, que no cambia si se renombra.
+    // Región, horario y hasMap: del ejemplo de schema que mandó Jeff (Propellic) el 23/12
+    // en Trello "On-Page Tagging/Markup Issues", punto 3.
     "buenos-aires": {
         country: "AR",
+        wikipedia: "https://en.wikipedia.org/wiki/Buenos_Aires",
+        region: "CABA",
         telephone: "+5491139863613",
         sameAs: ["https://www.google.com/maps?cid=15553846130140405891"],
+        hasMap: "https://www.google.com/maps?cid=15553846130140405891",
+        hours: { opens: "11:30", closes: "22:30" },
     },
-    "rio-de-janeiro": { country: "BR" },
-    "cartagena": { country: "CO" },
-    "lima": { country: "PE" },
-    "mexico-city": { country: "MX" },
-    "barcelona": { country: "ES" },
-    "paris": { country: "FR" },
-    "amsterdam": { country: "NL" },
-    "london": { country: "GB" },
+    "rio-de-janeiro": { country: "BR", wikipedia: "https://en.wikipedia.org/wiki/Rio_de_Janeiro" },
+    "cartagena": { country: "CO", wikipedia: "https://en.wikipedia.org/wiki/Cartagena,_Colombia" },
+    "lima": { country: "PE", wikipedia: "https://en.wikipedia.org/wiki/Lima" },
+    "mexico-city": { country: "MX", wikipedia: "https://en.wikipedia.org/wiki/Mexico_City" },
+    "barcelona": { country: "ES", wikipedia: "https://en.wikipedia.org/wiki/Barcelona" },
+    "paris": { country: "FR", wikipedia: "https://en.wikipedia.org/wiki/Paris" },
+    "amsterdam": { country: "NL", wikipedia: "https://en.wikipedia.org/wiki/Amsterdam" },
+    "london": { country: "GB", wikipedia: "https://en.wikipedia.org/wiki/London" },
 };
 
 /** "Buenos Aires Food Tours" -> "Buenos Aires". El título de WP a veces trae el sufijo. */

@@ -26,7 +26,8 @@ import { extractDescription } from "@/app/helpers/extractDescription";
 import ShowMoreBtn from "./show-more";
 import { FormContact } from "@/ui/components/form-contact";
 import { slugify } from "@/app/helpers/slugify";
-import { buildBreadcrumbSchema, CITY_LOCAL_DATA, cityLocality, getOrganizationData } from "@/lib/schema";
+import { buildBreadcrumbSchema, CITY_LOCAL_DATA, cityLocality, getOrganizationData, ORGANIZATION_ID } from "@/lib/schema";
+import he from "he";
 import NotReadyToBook from "@/app/components/not-ready-to-book";
 import { FormattedWpPost } from "@/types/post";
 import TallyForm from "@/ui/components/tally-form";
@@ -381,55 +382,96 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
 
     const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
 
-    const cityPageSchema = {
-        "@context": "https://schema.org",
-        "@type": "TouristDestination",
-        "name": acf?.title || cityData.city_name,
-        "description": acf.subheadline || extractDescription(content),
-        "url": cityUrl,
-        "image": absoluteOptimizedUrl(cityImageData.img, 1200),
-        "touristType": "Food Lovers",
-        "mainEntityOfPage": {
-            "@type": "WebPage",
-            "@id": cityUrl
-        },
-        "provider": {
-            "@type": "Organization",
-            "@id": "https://www.sherpafoodtours.com/#organization"
-        }
-    };
-
-    // LocalBusiness schema for local SEO (per-city tour operator)
+    // Trello "On-Page Tagging/Markup Issues", punto 3: corrección de Jeff (Propellic) del
+    // 23/12 con su JSON de ejemplo para Buenos Aires: el nodo local pasa de TourOperator a
+    // TravelAgency, los dos nodos van en un @graph con @id, y las ofertas llevan precio y
+    // apuntan al @id #tour de cada tour. Horario, región y hasMap solo donde hay dato.
     const localData = CITY_LOCAL_DATA[slug];
     const organizationData = await getOrganizationData();
-    const localBusinessSchema = {
+    const place = cityLocality(he.decode(cityData.city_name));
+    const cityImage = absoluteOptimizedUrl(cityImageData.img, 1200);
+    const offers = tours.map((tour: { title: string; slug: string; acf?: { price?: unknown; heading_section?: { price?: unknown } } }) => {
+        const rawPrice = tour.acf?.heading_section?.price || tour.acf?.price;
+        // Mismo criterio que el tour: un campo ACF vacío llega como "", null o false.
+        const price = rawPrice && !isNaN(Number(rawPrice)) && Number(rawPrice) > 0 ? Number(rawPrice) : null;
+        const tourUrl = `${baseUrl}/tour/${tour.slug}/`;
+        return {
+            "@type": "Offer",
+            ...(price !== null ? { "price": price, "priceCurrency": "USD" } : {}),
+            "url": tourUrl,
+            "itemOffered": {
+                "@type": "TouristTrip",
+                "@id": `${tourUrl}#tour`,
+                "name": he.decode(tour.title),
+                "url": tourUrl
+            }
+        };
+    });
+    const prices = offers.map((o: { price?: number }) => o.price).filter((p: number | undefined): p is number => typeof p === "number");
+    const priceRange = prices.length > 0
+        ? (Math.min(...prices) === Math.max(...prices)
+            ? `USD ${Math.min(...prices)}`
+            : `USD ${Math.min(...prices)} to USD ${Math.max(...prices)}`)
+        : null;
+
+    const cityGraphSchema = {
         "@context": "https://schema.org",
-        "@type": "TourOperator",
-        "name": `Sherpa Food Tours - ${acf?.title || cityData.city_name}`,
-        "description": acf.subheadline || `Authentic food tours in ${cityData.city_name}`,
-        "url": cityUrl,
-        "image": absoluteOptimizedUrl(cityImageData.img, 1200),
-        "parentOrganization": {
-            "@type": "Organization",
-            "@id": "https://www.sherpafoodtours.com/#organization"
-        },
-        "address": {
-            "@type": "PostalAddress",
-            "addressLocality": cityLocality(cityData.city_name),
-            ...(localData?.country ? { "addressCountry": localData.country } : {})
-        },
-        ...(localData?.telephone ? { "telephone": localData.telephone } : {}),
-        "sameAs": [...organizationData.sameAs, ...(localData?.sameAs ?? [])],
-        ...(tours.length > 0 ? {
-            "makesOffer": tours.map((tour: { title: string; slug: string; acf?: { price?: number } }) => ({
-                "@type": "Offer",
-                "itemOffered": {
-                    "@type": "TouristTrip",
-                    "name": tour.title,
-                    "url": `${baseUrl}/tour/${tour.slug}/`
-                }
-            }))
-        } : {})
+        "@graph": [
+            {
+                "@type": "TravelAgency",
+                "@id": `${cityUrl}#travelagency`,
+                "name": `Sherpa Food Tours ${place}`,
+                "description": acf.subheadline || `Authentic food tours in ${place}`,
+                "url": cityUrl,
+                "image": cityImage,
+                ...(localData?.telephone ? { "telephone": localData.telephone } : {}),
+                "email": organizationData.email,
+                ...(priceRange ? { "priceRange": priceRange } : {}),
+                "address": {
+                    "@type": "PostalAddress",
+                    "addressLocality": place,
+                    ...(localData?.region ? { "addressRegion": localData.region } : {}),
+                    ...(localData?.country ? { "addressCountry": localData.country } : {})
+                },
+                "areaServed": {
+                    "@type": "City",
+                    "name": place,
+                    ...(localData?.wikipedia ? { "sameAs": localData.wikipedia } : {})
+                },
+                ...(localData?.hours ? {
+                    "openingHoursSpecification": {
+                        "@type": "OpeningHoursSpecification",
+                        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+                        "opens": localData.hours.opens,
+                        "closes": localData.hours.closes
+                    }
+                } : {}),
+                ...(localData?.hasMap ? { "hasMap": localData.hasMap } : {}),
+                // La ficha de Tripadvisor de la marca es la de Buenos Aires: en las otras
+                // ciudades diría que la sede local es esa misma ficha.
+                "sameAs": [
+                    ...(localData?.sameAs ?? []),
+                    ...organizationData.sameAs.filter((url) => slug === "buenos-aires" || !url.includes("tripadvisor.")),
+                ],
+                "parentOrganization": {
+                    "@type": "Organization",
+                    "@id": ORGANIZATION_ID,
+                    "name": "Sherpa Food Tours",
+                    "url": baseUrl + "/"
+                },
+                ...(offers.length > 0 ? { "makesOffer": offers } : {})
+            },
+            {
+                "@type": "TouristDestination",
+                "@id": `${cityUrl}#destination`,
+                "name": place,
+                "description": acf.subheadline || extractDescription(content),
+                "url": cityUrl,
+                "image": cityImage,
+                "touristType": "Food Lovers",
+                ...(localData?.wikipedia ? { "sameAs": localData.wikipedia } : {})
+            }
+        ]
     };
 
     const faqSchema = faqs && faqs.faqs.length > 0 ? {
@@ -455,11 +497,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
             />
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(cityPageSchema) }}
-            />
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(cityGraphSchema).replace(/</g, "\\u003c") }}
             />
             {faqSchema &&
                 <script
